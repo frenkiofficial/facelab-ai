@@ -1,0 +1,1291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>FaceLab AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f7f2ea; --panel:#fffdf8; --panel2:#fbf6ee; --ink:#2c2520; --muted:#7a6f63;
+  --line:#e6dac9; --line2:#d9c8ae; --clay:#a96f4c; --clay-d:#8c5738; --clay-soft:#f0e2d4;
+  --sage:#7d8b74; --danger:#b04a3a; --radius:20px;
+  --shadow:0 18px 45px rgba(84,62,40,.10),0 2px 8px rgba(84,62,40,.06);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:radial-gradient(1100px 520px at 85% -10%,#f3e7d6 0,transparent 60%),radial-gradient(900px 500px at -10% 0,#efe6d8 0,transparent 55%),var(--bg);color:var(--ink);font-family:Manrope,system-ui,sans-serif;font-size:15px;line-height:1.5;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,input{font:inherit;color:inherit}
+button{min-height:36px;cursor:pointer}
+:focus-visible{outline:2px solid var(--clay);outline-offset:2px;border-radius:6px}
+.app{max-width:1580px;margin:0 auto;padding:16px 18px 28px}
+/* ---------- top bar / steps ---------- */
+.topbar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:6px 2px 14px}
+.badge{display:inline-flex;align-items:center;gap:7px;background:var(--clay-soft);color:var(--clay-d);border:1px solid var(--line2);font-weight:700;font-size:12.5px;padding:6px 12px;border-radius:999px;white-space:nowrap}
+.badge .dot{width:8px;height:8px;border-radius:50%;background:var(--sage)}
+.steps{display:flex;gap:2px;list-style:none;margin:0;padding:0;flex:1;min-width:280px}
+.steps li{flex:1;display:flex;flex-direction:column;gap:5px;font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.01em}
+.steps li .bar{height:4px;border-radius:99px;background:#e3d5bf;overflow:hidden}
+.steps li.done{color:var(--sage)} .steps li.done .bar{background:var(--sage)}
+.steps li.now{color:var(--clay-d)} .steps li.now .bar{background:var(--clay)}
+.top-actions{display:flex;gap:8px;align-items:center}
+.icon-btn{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--panel);display:inline-flex;align-items:center;justify-content:center;color:var(--ink)}
+.icon-btn:hover:not(:disabled){border-color:var(--line2);background:var(--panel2)}
+.icon-btn:disabled{opacity:.38;cursor:not-allowed}
+.icon-btn svg{width:18px;height:18px}
+.step-now{display:none;font-size:13px;font-weight:700;color:var(--clay-d)}
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:324px minmax(0,1fr) 302px;gap:18px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
+h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:31px;line-height:1.12;margin:0 0 8px;letter-spacing:.01em}
+h2{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 12px}
+h3{font-family:"Cormorant Garamond",Georgia,serif;font-size:24px;font-weight:600;margin:0}
+.lede{color:var(--muted);font-size:13.5px;margin:0 0 18px}
+.lede strong{color:var(--clay-d)}
+/* categories */
+.cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:20px}
+.cat-btn{position:relative;display:flex;align-items:center;gap:9px;padding:10px 11px;border:1px solid var(--line);border-radius:14px;background:var(--panel2);font-weight:700;font-size:13.5px;text-align:left;transition:border-color .18s,background .18s}
+.cat-btn svg{width:20px;height:20px;flex:none;color:var(--clay)}
+.cat-btn:hover{border-color:var(--line2)}
+.cat-btn[aria-pressed="true"]{background:var(--clay-soft);border-color:var(--clay);color:var(--clay-d)}
+.cat-btn .count{margin-left:auto;background:var(--clay);color:#fff;font-size:11px;font-weight:800;min-width:20px;height:20px;border-radius:99px;display:none;align-items:center;justify-content:center;padding:0 5px}
+.cat-btn.has .count{display:inline-flex}
+.cat-btn:disabled{opacity:.45;cursor:not-allowed}
+/* sliders */
+.controls-head{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:16px}
+.cat-desc{color:var(--muted);font-size:13px;margin:4px 0 14px}
+.text-btn{background:none;border:none;color:var(--clay-d);font-weight:700;font-size:13px;padding:8px 6px;border-radius:8px}
+.text-btn:hover{background:var(--clay-soft)}
+.slider-row{padding:9px 0 11px;border-bottom:1px dashed #eadfc9}
+.slider-row:last-child{border-bottom:none}
+.slider-top{display:flex;align-items:center;gap:10px}
+.slider-top label{flex:1;font-weight:600;font-size:13.5px;cursor:pointer;padding:6px 0}
+.slider-val{font-variant-numeric:tabular-nums;font-weight:800;font-size:13px;color:var(--clay-d);min-width:44px;text-align:right}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:36px;background:transparent;cursor:pointer;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:99px;background:linear-gradient(to right,var(--clay) var(--fill,0%),#e7dbc6 var(--fill,0%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid var(--clay);margin-top:-9.5px;box-shadow:0 2px 7px rgba(84,62,40,.25)}
+input[type=range]::-moz-range-track{height:5px;border-radius:99px;background:#e7dbc6}
+input[type=range]::-moz-range-progress{height:5px;border-radius:99px;background:var(--clay)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid var(--clay);box-shadow:0 2px 7px rgba(84,62,40,.25)}
+input[type=range]:disabled{opacity:.4;cursor:not-allowed}
+.slider-row.off label,.slider-row.off .slider-val{opacity:.45}
+/* switch */
+.switch{position:relative;flex:none;width:44px;height:36px;display:inline-flex;align-items:center;cursor:pointer}
+.switch input{position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:pointer;appearance:none;-webkit-appearance:none;background:transparent;border:none;opacity:1}
+.switch .track{width:40px;height:23px;border-radius:99px;background:#ddd0ba;transition:background .18s;pointer-events:none}
+.switch .track::after{content:"";display:block;width:17px;height:17px;border-radius:50%;background:#fff;margin:3px;transition:transform .18s;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.switch input:checked+.track{background:var(--sage)}
+.switch input:checked+.track::after{transform:translateX(17px)}
+.switch input:focus-visible+.track{outline:2px solid var(--clay);outline-offset:2px}
+/* manual placement */
+.manual{margin-top:16px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px}
+.manual h4{margin:0 0 4px;font-size:13.5px}
+.manual p{margin:0 0 8px;color:var(--muted);font-size:12.5px}
+.manual .slider-row{padding:2px 0}
+/* ---------- stage ---------- */
+.center-panel{padding:16px}
+.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.seg{display:flex;background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:3px;gap:2px}
+.seg button{border:none;background:transparent;border-radius:10px;padding:7px 13px;font-weight:700;font-size:13px;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--panel);color:var(--clay-d);box-shadow:0 1px 5px rgba(84,62,40,.15)}
+.seg button:disabled{opacity:.4;cursor:not-allowed}
+.tool-group{margin-left:auto;display:flex;align-items:center;gap:6px}
+.zoom-val{font-size:12.5px;font-weight:800;min-width:46px;text-align:center;font-variant-numeric:tabular-nums}
+.toggle-chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--panel2);border-radius:11px;padding:7px 11px;font-weight:700;font-size:12.5px}
+.toggle-chip[aria-pressed="true"]{background:var(--clay-soft);border-color:var(--clay);color:var(--clay-d)}
+.toggle-chip:disabled{opacity:.4;cursor:not-allowed}
+.stage-wrap{display:flex;gap:14px;justify-content:center;align-items:flex-start}
+.stage{position:relative;margin:0 auto;border-radius:18px;overflow:hidden;background:#ece1cf;box-shadow:inset 0 0 0 1px var(--line),0 14px 34px rgba(84,62,40,.16);touch-action:none;flex:none}
+.stage-inner{position:absolute;inset:0;transform-origin:center center}
+.stage canvas.gl,.stage img.before{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage img.before{object-fit:fill;pointer-events:none}
+.region-layer{position:absolute;inset:0}
+.region-btn{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;border:1.5px solid rgba(255,253,248,.0);background:rgba(169,111,76,0);transition:background .18s,border-color .18s;padding:0}
+.region-btn::after{content:attr(data-label);position:absolute;left:50%;bottom:calc(100% + 4px);transform:translateX(-50%);background:rgba(44,37,32,.88);color:#fff;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:99px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s}
+.region-btn:hover,.region-btn:focus-visible{background:rgba(169,111,76,.22);border-color:rgba(255,253,248,.9)}
+.region-btn:hover::after,.region-btn:focus-visible::after{opacity:1}
+.region-btn.selected{background:rgba(169,111,76,.30);border-color:#fff;box-shadow:0 0 0 2px rgba(169,111,76,.55)}
+.region-btn .pin{position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4.5px;border-radius:50%;background:rgba(255,253,248,.92);box-shadow:0 0 0 2px rgba(169,111,76,.75)}
+#landmarkCanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.manual-guide{position:absolute;border:2px dashed rgba(255,253,248,.95);border-radius:50%;box-shadow:0 0 0 2px rgba(169,111,76,.5);pointer-events:none}
+.compare-handle{position:absolute;top:0;bottom:0;width:44px;margin-left:-22px;cursor:ew-resize;z-index:6;background:none;border:none;padding:0}
+.compare-handle::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:2.5px;margin-left:-1.25px;background:#fff;box-shadow:0 0 8px rgba(0,0,0,.4)}
+.compare-handle .grip{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:40px;height:40px;border-radius:50%;background:#fff;color:var(--clay-d);display:flex;align-items:center;justify-content:center;box-shadow:0 3px 12px rgba(0,0,0,.3);font-weight:800;font-size:15px}
+.tag{position:absolute;top:12px;z-index:5;background:rgba(44,37,32,.72);color:#fff;font-size:11.5px;font-weight:800;letter-spacing:.08em;padding:4px 11px;border-radius:99px;pointer-events:none}
+.tag.before-tag{left:12px}.tag.after-tag{right:12px}
+.side-pane{position:relative;border-radius:18px;overflow:hidden;background:#ece1cf;box-shadow:inset 0 0 0 1px var(--line);flex:none}
+.side-pane img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block}
+.hidden{display:none!important}
+/* empty / drop state */
+.empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px 24px;background:linear-gradient(170deg,#fbf5ea,#f1e6d3)}
+.empty.drag{outline:3px dashed var(--clay);outline-offset:-12px}
+.empty svg.face{width:118px;height:148px;color:var(--clay);opacity:.75;margin-bottom:14px}
+.empty h3{font-size:27px;margin-bottom:6px}
+.empty p{color:var(--muted);font-size:13.5px;max-width:340px;margin:0 0 18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:13px;border:1px solid var(--line2);background:var(--panel);font-weight:800;font-size:14px;padding:11px 18px;transition:background .15s,border-color .15s}
+.btn:hover:not(:disabled){background:var(--panel2);border-color:var(--clay)}
+.btn.primary{background:var(--clay);border-color:var(--clay);color:#fff}
+.btn.primary:hover:not(:disabled){background:var(--clay-d)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.block{width:100%}
+.empty .btn-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.empty .formats{margin-top:14px;font-size:12px;color:var(--muted)}
+.privacy-line{display:flex;gap:7px;align-items:flex-start;justify-content:center;margin-top:16px;font-size:12.5px;color:var(--sage);font-weight:700;max-width:360px}
+.privacy-line svg{width:15px;height:15px;flex:none;margin-top:2px}
+.stage-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+.photo-meta{font-size:12.5px;color:var(--muted);flex:1;min-width:160px}
+.photo-meta strong{color:var(--ink)}
+/* processing */
+.processing{position:absolute;inset:0;z-index:8;background:rgba(44,37,32,.45);backdrop-filter:blur(2px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;text-align:center;padding:20px}
+.spinner{width:44px;height:44px;border-radius:50%;border:4px solid rgba(255,255,255,.3);border-top-color:#fff;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.progress-track{width:min(280px,80%);height:6px;border-radius:99px;background:rgba(255,255,255,.3);overflow:hidden}
+.progress-fill{height:100%;width:0;background:#fff;border-radius:99px;transition:width .25s}
+.processing .p-label{font-weight:800;font-size:14.5px}
+.processing .p-sub{font-size:12.5px;opacity:.85}
+/* ---------- summary ---------- */
+.presets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px}
+.preset-btn{border:1px solid var(--line);background:var(--panel2);border-radius:13px;padding:10px 4px;font-weight:800;font-size:13px}
+.preset-btn small{display:block;font-weight:600;color:var(--muted);font-size:11px;margin-top:1px}
+.preset-btn:hover:not(:disabled){border-color:var(--clay);background:var(--clay-soft)}
+.preset-btn:disabled{opacity:.45;cursor:not-allowed}
+.active-list{list-style:none;margin:0 0 16px;padding:0}
+.active-list li{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed #eadfc9;font-size:13.5px}
+.active-list .a-cat{font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);width:64px;flex:none}
+.active-list .a-name{flex:1;font-weight:600}
+.active-list .a-val{font-weight:800;color:var(--clay-d);font-variant-numeric:tabular-nums}
+.active-list .a-off{color:var(--muted);font-size:11.5px;font-weight:700}
+.active-list button{width:36px;height:36px;border:none;background:none;border-radius:9px;color:var(--muted);font-size:16px;line-height:1}
+.active-list button:hover{background:var(--clay-soft);color:var(--danger)}
+.summary-empty{color:var(--muted);font-size:13.5px;background:var(--panel2);border:1px dashed var(--line2);border-radius:13px;padding:13px 14px;margin-bottom:16px}
+.summary-actions{display:grid;gap:9px;margin-bottom:16px}
+.note{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:13px 14px;font-size:12.5px;color:var(--muted);margin-bottom:12px}
+.note strong{color:var(--ink)}
+.note p{margin:0 0 7px}.note p:last-child{margin:0}
+details.api{border:1px solid var(--line);border-radius:14px;padding:4px 14px;font-size:12.5px;color:var(--muted)}
+details.api summary{cursor:pointer;font-weight:800;color:var(--ink);padding:9px 0;min-height:36px;display:flex;align-items:center}
+details.api p{margin:0 0 9px}
+details.api code{background:var(--clay-soft);border-radius:5px;padding:1px 5px;font-size:11.5px;color:var(--clay-d)}
+footer{max-width:1580px;margin:0 auto;padding:4px 20px 10px;color:var(--muted);font-size:12.5px;text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translate(-50%,16px);background:#2c2520;color:#fff;font-weight:700;font-size:13.5px;padding:12px 18px;border-radius:13px;box-shadow:0 12px 30px rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:50;max-width:min(92vw,480px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.error{background:var(--danger)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* ---------- responsive ---------- */
+@media(max-width:1180px){
+  .layout{grid-template-columns:300px minmax(0,1fr)}
+  .right-panel{grid-column:1/-1}
+  .summary-cols{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+}
+@media(max-width:820px){
+  .app{padding:12px 12px 24px}
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .center-panel{order:-1;padding:12px}
+  .steps{display:none}
+  .step-now{display:block;flex:1}
+  .summary-cols{grid-template-columns:1fr}
+  h1{font-size:27px}
+  .stage-wrap{flex-direction:column;align-items:center}
+  .toolbar{gap:8px}
+  .tool-group{margin-left:0}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important}
+  .spinner{animation:none;border-top-color:rgba(255,255,255,.3)}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <span class="badge"><span class="dot"></span>Local preview mode</span>
+    <ol class="steps" id="steps" aria-label="Progress"></ol>
+    <span class="step-now" id="stepNow"></span>
+    <div class="top-actions">
+      <button class="icon-btn" id="undoBtn" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>
+      </button>
+      <button class="icon-btn" id="redoBtn" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="layout">
+    <!-- LEFT: features + controls -->
+    <aside class="panel" aria-label="Facial features and controls">
+      <h1>Facial transformation simulator</h1>
+      <p class="lede">Upload a portrait, choose a feature, and shape it with the sliders. This is a <strong>local preview</strong> — real on-device warping of your own photo, not an AI-generated or medical prediction.</p>
+      <h2>1 · Choose a feature</h2>
+      <div class="cat-grid" id="catGrid" role="group" aria-label="Facial feature categories"></div>
+      <div class="controls-head">
+        <h3 id="catTitle">Nose</h3>
+        <button class="text-btn" id="resetFeatureBtn" disabled>Reset feature</button>
+      </div>
+      <p class="cat-desc" id="catDesc"></p>
+      <div id="sliders"></div>
+      <div class="manual hidden" id="manualPanel">
+        <h4>Approximate placement</h4>
+        <p>Face detection could not find landmarks in this photo, so regions are placed approximately. Align the dashed guide with the face, then use the sliders as usual.</p>
+        <div id="manualSliders"></div>
+      </div>
+    </aside>
+
+    <!-- CENTER: stage -->
+    <section class="panel center-panel" aria-label="Photo preview">
+      <div class="toolbar">
+        <div class="seg" role="group" aria-label="View mode">
+          <button id="viewPreview" aria-pressed="true" disabled>Preview</button>
+          <button id="viewCompare" aria-pressed="false" disabled>Compare</button>
+          <button id="viewSide" aria-pressed="false" disabled>Side by side</button>
+        </div>
+        <div class="tool-group">
+          <button class="toggle-chip" id="landmarkToggle" aria-pressed="false" disabled title="Show detected facial landmarks">Landmarks</button>
+          <button class="icon-btn" id="zoomOut" aria-label="Zoom out" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+          <span class="zoom-val" id="zoomVal">100%</span>
+          <button class="icon-btn" id="zoomIn" aria-label="Zoom in" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+          <button class="icon-btn" id="fullscreenBtn" aria-label="Full-screen preview" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg></button>
+        </div>
+      </div>
+
+      <div class="stage-wrap" id="stageWrap">
+        <div class="side-pane hidden" id="sidePane">
+          <img id="sideBeforeImg" alt="Original photograph">
+          <span class="tag before-tag">BEFORE</span>
+        </div>
+        <div class="stage" id="stage">
+          <div class="stage-inner" id="stageInner">
+            <canvas class="gl hidden" id="glCanvas" aria-label="Simulated result preview"></canvas>
+            <img class="before hidden" id="beforeImg" alt="Original photograph">
+            <canvas id="landmarkCanvas" class="hidden"></canvas>
+            <div class="manual-guide hidden" id="manualGuide"></div>
+            <div class="region-layer hidden" id="regionLayer"></div>
+          </div>
+          <span class="tag before-tag hidden" id="beforeTag">BEFORE</span>
+          <span class="tag after-tag hidden" id="afterTag">AFTER</span>
+          <button class="compare-handle hidden" id="compareHandle" role="slider" aria-label="Before and after comparison position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><span class="grip">‹›</span></button>
+
+          <div class="empty" id="emptyState">
+            <svg class="face" viewBox="0 0 120 150" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+              <ellipse cx="60" cy="75" rx="44" ry="62"/>
+              <path d="M34 62q7-6 14 0M72 62q7-6 14 0"/>
+              <path d="M60 66v22q0 5-6 5"/>
+              <path d="M44 112q16 9 32 0"/>
+              <path d="M28 44q32-20 64 0" stroke-dasharray="3 5"/>
+            </svg>
+            <h3>Start with your portrait</h3>
+            <p>A clear, front-facing photo in even light works best. Side profiles are supported with approximate placement.</p>
+            <div class="btn-row">
+              <button class="btn primary" id="uploadBtn">Upload photo</button>
+              <button class="btn" id="cameraBtn">Take photo</button>
+            </div>
+            <div class="formats">Drag &amp; drop anywhere on this panel · JPG, PNG or WEBP · up to 15 MB</div>
+            <div class="privacy-line">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+              <span>Your photo never leaves this browser. Nothing is uploaded or stored.</span>
+            </div>
+          </div>
+
+          <div class="processing hidden" id="processing" role="status">
+            <div class="spinner" aria-hidden="true"></div>
+            <div class="p-label" id="processingLabel">Detecting facial landmarks…</div>
+            <div class="progress-track"><div class="progress-fill" id="processingFill"></div></div>
+            <div class="p-sub" id="processingSub">On-device processing — your photo stays here.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-foot">
+        <div class="photo-meta" id="photoMeta">No photo yet. The preview updates live as you move the sliders.</div>
+        <button class="btn hidden" id="changePhotoBtn">Change photo</button>
+        <button class="btn hidden" id="removePhotoBtn">Remove</button>
+      </div>
+      <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" class="sr-only" aria-label="Upload a portrait photo">
+      <input type="file" id="cameraInput" accept="image/*" capture="user" class="sr-only" aria-label="Take a portrait photo with the camera">
+    </section>
+
+    <!-- RIGHT: summary -->
+    <aside class="panel right-panel" aria-label="Transformation summary">
+      <div class="summary-cols">
+        <div>
+          <h2>Presets</h2>
+          <div class="presets">
+            <button class="preset-btn" data-preset="subtle" disabled>Subtle<small>gentle</small></button>
+            <button class="preset-btn" data-preset="moderate" disabled>Moderate<small>balanced</small></button>
+            <button class="preset-btn" data-preset="dramatic" disabled>Dramatic<small>strong</small></button>
+          </div>
+          <h2>Selected modifications</h2>
+          <div class="summary-empty" id="summaryEmpty">Nothing selected yet. Pick a feature on the left — or tap a point on the photo — and move a slider.</div>
+          <ul class="active-list" id="activeList"></ul>
+        </div>
+        <div>
+          <div class="summary-actions">
+            <button class="btn primary block" id="generateBtn" disabled>Generate local preview</button>
+            <button class="btn block" id="downloadBtn" disabled>Download result (PNG)</button>
+            <button class="btn block" id="resetAllBtn" disabled>Reset all modifications</button>
+          </div>
+          <div class="note">
+            <p><strong>Visual approximation only.</strong> Results show a local warp of your photo to help you explore proportions. They are not a medical prediction and do not represent an actual surgical or treatment outcome.</p>
+            <p><strong>Private by design.</strong> Landmark detection and warping run entirely in this tab. Your photo is never sent to a server and is discarded when you remove it or close the page.</p>
+          </div>
+          <details class="api">
+            <summary>About AI generation &amp; API setup</summary>
+            <p>No external AI image API is configured in this build, so generation is the clearly labeled <strong>local preview</strong>: in-browser landmark detection (MediaPipe Face Mesh) plus canvas mesh warping.</p>
+            <p>To add photorealistic generation later, stand up a small server endpoint (for example <code>POST /api/transform</code>) that holds the provider key in a server-side environment variable, receives the photo and the modification settings only after explicit user consent, calls an image-editing model, and returns the result image. The front end would send the same settings object this page already builds — never put an API key in browser code.</p>
+          </details>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+<footer>FaceLab AI · Local preview mode · Simulations are visual approximations for exploration, not medical advice or a prediction of any procedure outcome.</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="sr-only" aria-live="polite" id="liveRegion"></div>
+<script>
+"use strict";
+/* FaceLab AI — local preview mode.
+   Landmark detection (MediaPipe Face Mesh, CDN) + WebGL gaussian-displacement
+   warping, entirely in this tab. The photo is never uploaded or stored. */
+var $ = function(id){ return document.getElementById(id); };
+var clamp = function(v,a,b){ return Math.max(a,Math.min(b,v)); };
+
+var ICONS = {
+  nose:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M13 3v9.5c0 2.8-2.2 3.5-4 4.5M6 20c2.5 1.6 9.5 1.6 12 0"/></svg>',
+  eyes:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3.2"/></svg>',
+  lips:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c3-4.5 6-5 9-2 3-3 6-2.5 9 2-3 5-6 6.5-9 6.5S6 17 3 12Z"/><path d="M3 12h18"/></svg>',
+  jawline:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 3v8c0 6 3 10 7 10s7-4 7-10V3"/></svg>',
+  chin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6c1 8 4 13 8 13s7-5 8-13"/><path d="M9 15.5h6"/></svg>',
+  cheeks:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="7.5" cy="13" r="3.4"/><circle cx="16.5" cy="13" r="3.4"/><path d="M12 4v4"/></svg>',
+  forehead:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20c0-8 3.5-14 8-14s8 6 8 14"/><path d="M4 12h16" stroke-dasharray="2.5 3.5"/></svg>',
+  skin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/><path d="M19 16.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2Z"/></svg>'
+};
+
+var FEATURES = [
+ {id:"nose", name:"Nose", desc:"Bridge, tip and width — small changes here shift the whole profile of the face.", sliders:[
+   ["bridge","Nose bridge enhancement"],["tip","Nose tip refinement"],["nostril","Nostril reduction"],["width","Nose width adjustment"],["reshape","Overall nose reshaping"]]},
+ {id:"eyes", name:"Eyes", desc:"Size, shape and lid openness. Symmetry levels the lower eye toward the higher one.", sliders:[
+   ["shape","Eye shape adjustment"],["size","Eye size simulation"],["eyelid","Eyelid modification"],["symmetry","Eye symmetry adjustment"]]},
+ {id:"lips", name:"Lips", desc:"Volume and shape for the upper lip, lower lip, or both together.", sliders:[
+   ["upper","Upper lip enhancement"],["lower","Lower lip enhancement"],["volume","Lip volume adjustment"],["shape","Lip shape modification"]]},
+ {id:"jawline", name:"Jawline", desc:"Definition and width along the jaw. Definition adds contour shading as well as shape.", sliders:[
+   ["definition","Jawline definition"],["width","Jaw width reduction"],["symmetry","Jaw symmetry adjustment"]]},
+ {id:"chin", name:"Chin", desc:"Length and forward projection. Enhancement and reduction pull in opposite directions.", sliders:[
+   ["enhancement","Chin enhancement"],["reduction","Chin reduction"],["projection","Chin projection adjustment"]]},
+ {id:"cheeks", name:"Cheeks", desc:"Cheekbone lift, mid-face volume and lower-face contour.", sliders:[
+   ["cheekbone","Cheekbone enhancement"],["volume","Cheek volume adjustment"],["contour","Facial contour refinement"]]},
+ {id:"forehead", name:"Forehead", desc:"Forehead contour and a lower, fuller hairline.", sliders:[
+   ["contour","Forehead contour adjustment"],["hairline","Hairline simulation"]]},
+ {id:"skin", name:"Skin", desc:"Local smoothing and tone. Strong settings soften detail, so a little goes a long way.", sliders:[
+   ["texture","Skin texture enhancement"],["blemish","Acne & blemish removal"],["tone","Skin tone visualization"]]}
+];
+var PRESETS = {
+  subtle:  {nose:{width:25,tip:20,bridge:15},eyes:{size:20},lips:{volume:25},jawline:{definition:30,width:20},chin:{projection:20},cheeks:{cheekbone:25},skin:{texture:35,tone:20}},
+  moderate:{nose:{width:50,tip:45,bridge:40,nostril:35},eyes:{size:45,shape:35},lips:{volume:50,upper:40,lower:40},jawline:{definition:55,width:45},chin:{projection:45,enhancement:30},cheeks:{cheekbone:50,contour:40},forehead:{hairline:25},skin:{texture:55,blemish:40,tone:40}},
+  dramatic:{nose:{width:85,tip:80,bridge:75,nostril:70,reshape:60},eyes:{size:80,shape:70,eyelid:55},lips:{volume:85,upper:75,lower:75,shape:60},jawline:{definition:85,width:80},chin:{projection:80,enhancement:65},cheeks:{cheekbone:85,volume:60,contour:75},forehead:{contour:60,hairline:55},skin:{texture:85,blemish:75,tone:65}}
+};
+var STEP_NAMES = ["Upload","Detect","Select","Customize","Generate","Compare","Download"];
+
+/* ---------------- state ---------------- */
+function blankSettings(){
+  var s = {};
+  FEATURES.forEach(function(f){ s[f.id] = {}; f.sliders.forEach(function(sl){ s[f.id][sl[0]] = {v:0,on:true}; }); });
+  return s;
+}
+var state = {
+  settings: blankSettings(),
+  category: "nose",
+  hasPhoto:false, detecting:false, manual:false, landmarks:null,
+  faceBox:{cx:.5, cy:.48, w:.52},           // manual placement (fractions)
+  view:"preview", compare:50, zoom:1, panX:0, panY:0,
+  showLandmarks:false, generated:false, downloaded:false, dirtySinceGenerate:false,
+  imgW:0, imgH:0, fileName:""
+};
+var undoStack = [], redoStack = [];
+function snapshot(){ return JSON.stringify(state.settings); }
+function pushHistory(){ undoStack.push(snapshot()); if(undoStack.length>60) undoStack.shift(); redoStack.length = 0; syncUndo(); }
+function restore(json){
+  state.settings = JSON.parse(json);
+  buildSliders(); syncSummary(); requestRender(); markDirty();
+}
+function syncUndo(){ $("undoBtn").disabled = !undoStack.length; $("redoBtn").disabled = !redoStack.length; }
+$("undoBtn").addEventListener("click", function(){ if(!undoStack.length) return; redoStack.push(snapshot()); restore(undoStack.pop()); syncUndo(); });
+$("redoBtn").addEventListener("click", function(){ if(!redoStack.length) return; undoStack.push(snapshot()); restore(redoStack.pop()); syncUndo(); });
+document.addEventListener("keydown", function(e){
+  if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="z"){ e.preventDefault(); $("undoBtn").click(); }
+  if((e.ctrlKey||e.metaKey) && (e.key.toLowerCase()==="y")){ e.preventDefault(); $("redoBtn").click(); }
+});
+function markDirty(){ if(state.generated) state.dirtySinceGenerate = true; syncSteps(); }
+function activeMods(){
+  var out = [];
+  FEATURES.forEach(function(f){ f.sliders.forEach(function(sl){
+    var s = state.settings[f.id][sl[0]];
+    if(s.v>0) out.push({cat:f.id, catName:f.name, key:sl[0], name:sl[1], v:s.v, on:s.on});
+  });});
+  return out;
+}
+function val(cat,key){ var s = state.settings[cat][key]; return s.on ? s.v/100 : 0; }
+
+/* ---------------- toast / steps ---------------- */
+var toastTimer = null;
+function toast(msg, isError){
+  var t = $("toast"); t.textContent = msg;
+  t.className = "toast show" + (isError ? " error" : "");
+  $("liveRegion").textContent = msg;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.className = "toast"; }, 3600);
+}
+function currentStep(){
+  if(!state.hasPhoto) return 1;
+  if(state.detecting) return 2;
+  if(state.downloaded) return 7;
+  if(state.generated && (state.view==="compare"||state.view==="side")) return 6;
+  if(state.generated) return 5;
+  if(activeMods().length) return 4;
+  return 3;
+}
+function syncSteps(){
+  var cur = currentStep(), ol = $("steps");
+  ol.innerHTML = STEP_NAMES.map(function(name,i){
+    var n = i+1, cls = n<cur ? "done" : (n===cur ? "now" : "");
+    return '<li class="'+cls+'"'+(n===cur?' aria-current="step"':'')+'><span class="bar"></span><span>'+n+". "+name+"</span></li>";
+  }).join("");
+  $("stepNow").textContent = "Step "+cur+" of 7 · "+STEP_NAMES[cur-1];
+}
+
+/* ---------------- categories & sliders UI ---------------- */
+function buildCategories(){
+  var grid = $("catGrid"); grid.innerHTML = "";
+  FEATURES.forEach(function(f){
+    var b = document.createElement("button");
+    b.className = "cat-btn"; b.type = "button"; b.dataset.cat = f.id;
+    b.setAttribute("aria-pressed", String(state.category===f.id));
+    b.disabled = !state.hasPhoto;
+    b.innerHTML = ICONS[f.id] + "<span>"+f.name+'</span><span class="count"></span>';
+    b.addEventListener("click", function(){ selectCategory(f.id); });
+    grid.appendChild(b);
+  });
+  syncCategoryCounts();
+}
+function syncCategoryCounts(){
+  document.querySelectorAll(".cat-btn").forEach(function(b){
+    var f = FEATURES.filter(function(x){return x.id===b.dataset.cat;})[0];
+    var n = f.sliders.filter(function(sl){ return state.settings[f.id][sl[0]].v>0; }).length;
+    b.classList.toggle("has", n>0);
+    b.querySelector(".count").textContent = n;
+    b.setAttribute("aria-pressed", String(state.category===f.id));
+  });
+  syncRegions();
+}
+function selectCategory(id){
+  state.category = id;
+  buildSliders(); syncCategoryCounts();
+}
+function sliderRow(catId, key, label){
+  var s = state.settings[catId][key];
+  var row = document.createElement("div");
+  row.className = "slider-row" + (s.on ? "" : " off");
+  var id = "sl-"+catId+"-"+key;
+  row.innerHTML =
+    '<div class="slider-top">' +
+      '<label for="'+id+'">'+label+'</label>' +
+      '<span class="slider-val" id="'+id+'-val">'+s.v+'%</span>' +
+      '<span class="switch"><input type="checkbox" id="'+id+'-on" '+(s.on?"checked":"")+(state.hasPhoto?"":" disabled")+' aria-label="Enable '+label+'"><span class="track"></span></span>' +
+    '</div>' +
+    '<input type="range" id="'+id+'" min="0" max="100" step="1" value="'+s.v+'" aria-label="'+label+'" '+(state.hasPhoto?"":"disabled")+'>';
+  var range = row.querySelector("input[type=range]");
+  var toggle = row.querySelector("input[type=checkbox]");
+  var out = row.querySelector(".slider-val");
+  range.style.setProperty("--fill", s.v+"%");
+  var before = null;
+  range.addEventListener("pointerdown", function(){ before = snapshot(); });
+  range.addEventListener("keydown", function(){ if(before===null) before = snapshot(); });
+  range.addEventListener("input", function(){
+    var v = Number(range.value);
+    state.settings[catId][key].v = v;
+    if(v>0 && !state.settings[catId][key].on){ state.settings[catId][key].on = true; toggle.checked = true; row.classList.remove("off"); }
+    out.textContent = v+"%";
+    range.style.setProperty("--fill", v+"%");
+    syncSummary(); syncCategoryCounts(); requestRender(); markDirty();
+  });
+  range.addEventListener("change", function(){
+    if(before!==null && before!==snapshot()){ undoStack.push(before); if(undoStack.length>60) undoStack.shift(); redoStack.length=0; syncUndo(); }
+    before = null;
+  });
+  toggle.addEventListener("change", function(){
+    pushHistory();
+    state.settings[catId][key].on = toggle.checked;
+    row.classList.toggle("off", !toggle.checked);
+    syncSummary(); requestRender(); markDirty();
+  });
+  return row;
+}
+function buildSliders(){
+  var f = FEATURES.filter(function(x){return x.id===state.category;})[0];
+  $("catTitle").textContent = f.name;
+  $("catDesc").textContent = f.desc;
+  $("resetFeatureBtn").disabled = !state.hasPhoto;
+  var box = $("sliders"); box.innerHTML = "";
+  f.sliders.forEach(function(sl){ box.appendChild(sliderRow(f.id, sl[0], sl[1])); });
+}
+$("resetFeatureBtn").addEventListener("click", function(){
+  var f = FEATURES.filter(function(x){return x.id===state.category;})[0];
+  if(!f.sliders.some(function(sl){return state.settings[f.id][sl[0]].v>0;})){ toast(f.name+" is already at zero."); return; }
+  pushHistory();
+  f.sliders.forEach(function(sl){ state.settings[f.id][sl[0]] = {v:0,on:true}; });
+  buildSliders(); syncSummary(); syncCategoryCounts(); requestRender(); markDirty();
+  toast(f.name+" reset.");
+});
+
+/* manual placement sliders */
+function buildManualSliders(){
+  var defs = [["cx","Face center — left / right",20,80],["cy","Face center — up / down",20,80],["w","Face width",28,92]];
+  var box = $("manualSliders"); box.innerHTML = "";
+  defs.forEach(function(d){
+    var row = document.createElement("div"); row.className = "slider-row";
+    var cur = Math.round(state.faceBox[d[0]]*100);
+    row.innerHTML = '<div class="slider-top"><label for="man-'+d[0]+'">'+d[1]+'</label><span class="slider-val">'+cur+'%</span></div>'+
+      '<input type="range" id="man-'+d[0]+'" min="'+d[2]+'" max="'+d[3]+'" value="'+cur+'" aria-label="'+d[1]+'">';
+    var range = row.querySelector("input"), out = row.querySelector(".slider-val");
+    range.style.setProperty("--fill", ((cur-d[2])/(d[3]-d[2])*100)+"%");
+    range.addEventListener("input", function(){
+      state.faceBox[d[0]] = Number(range.value)/100;
+      out.textContent = range.value+"%";
+      range.style.setProperty("--fill", ((range.value-d[2])/(d[3]-d[2])*100)+"%");
+      state.landmarks = manualLandmarks();
+      positionRegions(); drawLandmarks(); requestRender();
+    });
+    box.appendChild(row);
+  });
+}
+
+/* ---------------- summary / presets / resets ---------------- */
+function syncSummary(){
+  var mods = activeMods(), list = $("activeList");
+  $("summaryEmpty").classList.toggle("hidden", mods.length>0);
+  list.innerHTML = "";
+  mods.forEach(function(m){
+    var li = document.createElement("li");
+    li.innerHTML = '<span class="a-cat">'+m.catName+'</span><span class="a-name">'+m.name+(m.on?"":' <span class="a-off">(paused)</span>')+'</span><span class="a-val">'+m.v+'%</span>';
+    var btn = document.createElement("button");
+    btn.type = "button"; btn.textContent = "×";
+    btn.setAttribute("aria-label","Remove "+m.name);
+    btn.addEventListener("click", function(){
+      pushHistory();
+      state.settings[m.cat][m.key].v = 0;
+      buildSliders(); syncSummary(); syncCategoryCounts(); requestRender(); markDirty();
+    });
+    li.appendChild(btn); list.appendChild(li);
+  });
+  $("generateBtn").disabled = !state.hasPhoto;
+  $("downloadBtn").disabled = !state.hasPhoto;
+  $("resetAllBtn").disabled = !state.hasPhoto || !mods.length;
+  document.querySelectorAll(".preset-btn").forEach(function(b){ b.disabled = !state.hasPhoto; });
+  syncSteps();
+}
+document.querySelectorAll(".preset-btn").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    var preset = PRESETS[btn.dataset.preset];
+    pushHistory();
+    state.settings = blankSettings();
+    Object.keys(preset).forEach(function(cat){
+      Object.keys(preset[cat]).forEach(function(key){ state.settings[cat][key] = {v:preset[cat][key], on:true}; });
+    });
+    buildSliders(); syncSummary(); syncCategoryCounts(); requestRender(); markDirty();
+    toast(btn.dataset.preset[0].toUpperCase()+btn.dataset.preset.slice(1)+" preset applied — fine-tune any slider.");
+  });
+});
+$("resetAllBtn").addEventListener("click", function(){
+  pushHistory();
+  state.settings = blankSettings();
+  state.generated = false; state.downloaded = false; state.dirtySinceGenerate = false;
+  buildSliders(); syncSummary(); syncCategoryCounts(); requestRender();
+  toast("All modifications reset. Your original photo is untouched.");
+});
+</script>
+<script>
+"use strict";
+/* ---------------- landmarks ---------------- */
+/* Template positions (u,v inside the face box) for the MediaPipe indices we use,
+   so manual placement drives exactly the same warp anchors as detection. */
+var TEMPLATE = {
+  10:[.5,.0],151:[.5,.16],168:[.5,.33],6:[.5,.43],1:[.5,.57],98:[.35,.59],327:[.65,.59],
+  129:[.41,.61],358:[.59,.61],33:[.15,.38],133:[.38,.38],159:[.27,.345],145:[.27,.41],
+  263:[.62,.38],362:[.85,.38],386:[.73,.345],374:[.73,.41],70:[.27,.30],300:[.73,.30],
+  61:[.31,.73],291:[.69,.73],0:[.5,.695],17:[.5,.79],13:[.5,.73],14:[.5,.752],
+  152:[.5,.99],172:[.17,.85],397:[.83,.85],58:[.27,.93],288:[.73,.93],136:[.11,.75],365:[.89,.75],
+  234:[.01,.55],454:[.99,.55],116:[.13,.57],345:[.87,.57],50:[.21,.64],280:[.79,.64]
+};
+function manualLandmarks(){
+  var ar = state.imgW && state.imgH ? state.imgW/state.imgH : .8;
+  var w = state.faceBox.w, h = clamp(w*ar*1.32, .2, 1.15); // face height in y-fractions
+  var x0 = state.faceBox.cx - w/2, y0 = state.faceBox.cy - h/2;
+  var pts = [];
+  for(var i=0;i<478;i++) pts.push({x:state.faceBox.cx, y:state.faceBox.cy});
+  Object.keys(TEMPLATE).forEach(function(k){
+    pts[Number(k)] = { x: x0 + TEMPLATE[k][0]*w, y: y0 + TEMPLATE[k][1]*h };
+  });
+  return pts;
+}
+function P(i){
+  var lm = state.landmarks;
+  if(lm && lm[i]) return lm[i];
+  return {x:.5,y:.5};
+}
+function mid(a,b){ return {x:(a.x+b.x)/2, y:(a.y+b.y)/2}; }
+function faceMetrics(){
+  var left = P(234), right = P(454), top = P(10), chin = P(152);
+  var fw = Math.max(.08, Math.abs(right.x-left.x));
+  var fh = Math.max(.1, Math.abs(chin.y-top.y));
+  return { cx:(left.x+right.x)/2, cy:(top.y+chin.y)/2, fw:fw, fh:fh, top:top, chin:chin };
+}
+
+/* MediaPipe Face Mesh from CDN (classic script). Failure is not a dead end:
+   the caller falls back to approximate manual placement. */
+var faceMeshPromise = null;
+function loadFaceMesh(){
+  if(faceMeshPromise) return faceMeshPromise;
+  faceMeshPromise = new Promise(function(resolve, reject){
+    var s = document.createElement("script");
+    s.src = "https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4.1633559619/face_mesh.js";
+    s.onload = function(){
+      try{
+        var fm = new window.FaceMesh({ locateFile:function(f){
+          return "https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4.1633559619/"+f;
+        }});
+        fm.setOptions({maxNumFaces:1, refineLandmarks:true, minDetectionConfidence:.5, minTrackingConfidence:.5});
+        resolve(fm);
+      }catch(e){ reject(e); }
+    };
+    s.onerror = function(){ reject(new Error("landmark library failed to load")); };
+    document.head.appendChild(s);
+  });
+  return faceMeshPromise;
+}
+function detectLandmarks(sourceCanvas){
+  return loadFaceMesh().then(function(fm){
+    return new Promise(function(resolve, reject){
+      var done = false;
+      var timer = setTimeout(function(){ if(!done){ done=true; reject(new Error("detection timed out")); } }, 20000);
+      fm.onResults(function(results){
+        if(done) return; done = true; clearTimeout(timer);
+        var faces = results && results.multiFaceLandmarks;
+        if(faces && faces.length && faces[0].length > 400){
+          resolve(faces[0].map(function(p){ return {x:p.x, y:p.y}; }));
+        } else reject(new Error("no face found"));
+      });
+      fm.send({image: sourceCanvas}).catch(function(e){ if(!done){ done=true; clearTimeout(timer); reject(e); } });
+    });
+  });
+}
+
+/* ---------------- photo intake ---------------- */
+var sourceCanvas = document.createElement("canvas");   // baked-orientation copy, capped
+var blurCanvas = document.createElement("canvas");
+var objectUrl = null;
+
+function setProcessing(show, label, pct, sub){
+  $("processing").classList.toggle("hidden", !show);
+  if(label) $("processingLabel").textContent = label;
+  if(sub) $("processingSub").textContent = sub;
+  if(pct!=null) $("processingFill").style.width = pct+"%";
+}
+function handleFile(file){
+  if(!file) return;
+  var okTypes = ["image/jpeg","image/png","image/webp"];
+  if(okTypes.indexOf(file.type) === -1 && !/\.(jpe?g|png|webp)$/i.test(file.name||"")){
+    toast("That file type is not supported. Please choose a JPG, PNG or WEBP photo.", true); return;
+  }
+  if(file.size > 15*1024*1024){ toast("That photo is over 15 MB. Please choose a smaller file.", true); return; }
+  if(objectUrl) URL.revokeObjectURL(objectUrl);
+  objectUrl = URL.createObjectURL(file);
+  var img = new Image();
+  img.onload = function(){ acceptImage(img, file.name || "Camera photo"); };
+  img.onerror = function(){ toast("We could not read that image. Please try another photo.", true); };
+  img.src = objectUrl;
+}
+function acceptImage(img, name){
+  var maxEdge = 2048;
+  var scale = Math.min(1, maxEdge/Math.max(img.naturalWidth, img.naturalHeight));
+  sourceCanvas.width = Math.max(2, Math.round(img.naturalWidth*scale));
+  sourceCanvas.height = Math.max(2, Math.round(img.naturalHeight*scale));
+  sourceCanvas.getContext("2d").drawImage(img, 0, 0, sourceCanvas.width, sourceCanvas.height);
+  // blurred copy for skin smoothing (downscale/upscale blur, no ctx.filter dependency)
+  var tiny = document.createElement("canvas");
+  tiny.width = Math.max(2, Math.round(sourceCanvas.width/14));
+  tiny.height = Math.max(2, Math.round(sourceCanvas.height/14));
+  tiny.getContext("2d").drawImage(sourceCanvas, 0, 0, tiny.width, tiny.height);
+  blurCanvas.width = sourceCanvas.width; blurCanvas.height = sourceCanvas.height;
+  var bctx = blurCanvas.getContext("2d");
+  bctx.imageSmoothingEnabled = true; bctx.imageSmoothingQuality = "high";
+  bctx.drawImage(tiny, 0, 0, blurCanvas.width, blurCanvas.height);
+
+  state.imgW = sourceCanvas.width; state.imgH = sourceCanvas.height;
+  state.fileName = name; state.hasPhoto = true; state.detecting = true;
+  state.generated = false; state.downloaded = false; state.dirtySinceGenerate = false;
+  state.zoom = 1; state.panX = 0; state.panY = 0; state.view = "preview";
+  var dataUrl = sourceCanvas.toDataURL("image/jpeg", .92);
+  $("beforeImg").src = dataUrl; $("sideBeforeImg").src = dataUrl;
+  $("emptyState").classList.add("hidden");
+  $("glCanvas").classList.remove("hidden");
+  $("regionLayer").classList.remove("hidden");
+  $("changePhotoBtn").classList.remove("hidden");
+  $("removePhotoBtn").classList.remove("hidden");
+  $("photoMeta").innerHTML = "<strong>"+escapeHtml(name)+"</strong> · "+state.imgW+"×"+state.imgH+" · detecting landmarks…";
+  uploadTextures();
+  syncPhotoControls(); buildCategories(); buildSliders(); syncSummary(); fitStage(); syncView(); applyZoom();
+  setProcessing(true, "Detecting facial landmarks…", 35);
+  syncSteps();
+
+  detectLandmarks(sourceCanvas).then(function(pts){
+    state.landmarks = pts; state.manual = false; state.detecting = false;
+    $("manualPanel").classList.add("hidden"); $("manualGuide").classList.add("hidden");
+    setProcessing(false);
+    $("photoMeta").innerHTML = "<strong>"+escapeHtml(name)+"</strong> · "+state.imgW+"×"+state.imgH+" · face detected ("+pts.length+" landmarks, on-device)";
+    positionRegions(); drawLandmarks(); requestRender(); syncSteps();
+    toast("Face detected. Tap a point on the photo or choose a feature to begin.");
+  }).catch(function(){
+    state.manual = true; state.detecting = false;
+    state.landmarks = manualLandmarks();
+    $("manualPanel").classList.remove("hidden"); $("manualGuide").classList.remove("hidden");
+    buildManualSliders();
+    setProcessing(false);
+    $("photoMeta").innerHTML = "<strong>"+escapeHtml(name)+"</strong> · "+state.imgW+"×"+state.imgH+" · approximate placement (no landmarks detected)";
+    positionRegions(); drawLandmarks(); requestRender(); syncSteps();
+    toast("We could not detect a face in this photo, so regions are placed approximately. Align the dashed guide on the left, then continue as usual.");
+  });
+}
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function removePhoto(){
+  state.hasPhoto = false; state.landmarks = null; state.manual = false;
+  state.generated = false; state.downloaded = false;
+  if(objectUrl){ URL.revokeObjectURL(objectUrl); objectUrl = null; }
+  $("beforeImg").removeAttribute("src"); $("sideBeforeImg").removeAttribute("src");
+  $("emptyState").classList.remove("hidden");
+  $("glCanvas").classList.add("hidden"); $("regionLayer").classList.add("hidden");
+  $("landmarkCanvas").classList.add("hidden"); $("manualGuide").classList.add("hidden");
+  $("manualPanel").classList.add("hidden");
+  $("changePhotoBtn").classList.add("hidden"); $("removePhotoBtn").classList.add("hidden");
+  $("photoMeta").textContent = "No photo yet. The preview updates live as you move the sliders.";
+  syncPhotoControls(); buildCategories(); buildSliders(); syncSummary(); fitStage(); syncView(); syncSteps();
+  toast("Photo removed from this tab. Nothing was stored.");
+}
+function syncPhotoControls(){
+  ["viewPreview","viewCompare","viewSide","landmarkToggle","zoomIn","zoomOut","fullscreenBtn"].forEach(function(id){
+    $(id).disabled = !state.hasPhoto;
+  });
+}
+$("uploadBtn").addEventListener("click", function(){ $("fileInput").click(); });
+$("changePhotoBtn").addEventListener("click", function(){ $("fileInput").click(); });
+$("cameraBtn").addEventListener("click", function(){ $("cameraInput").click(); });
+$("removePhotoBtn").addEventListener("click", removePhoto);
+$("fileInput").addEventListener("change", function(e){ handleFile(e.target.files[0]); e.target.value=""; });
+$("cameraInput").addEventListener("change", function(e){ handleFile(e.target.files[0]); e.target.value=""; });
+var stageEl = $("stage");
+["dragenter","dragover"].forEach(function(ev){
+  stageEl.addEventListener(ev, function(e){ e.preventDefault(); $("emptyState").classList.add("drag"); });
+});
+["dragleave","drop"].forEach(function(ev){
+  stageEl.addEventListener(ev, function(e){ e.preventDefault(); $("emptyState").classList.remove("drag"); });
+});
+stageEl.addEventListener("drop", function(e){
+  var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+  if(f) handleFile(f);
+});
+
+/* ---------------- stage sizing / view / zoom ---------------- */
+function fitStage(){
+  var wrap = $("stageWrap"), stage = $("stage"), side = $("sidePane");
+  var ar = state.hasPhoto && state.imgH ? state.imgW/state.imgH : 4/5;
+  var availW = wrap.clientWidth || 600;
+  var maxH = Math.max(340, window.innerHeight * .74);
+  var cols = (state.view==="side" && state.hasPhoto && window.innerWidth>820) ? 2 : 1;
+  var eachW = cols===2 ? (availW-14)/2 : availW;
+  var w = Math.min(eachW, maxH*ar, 720);
+  var h = w/ar;
+  stage.style.width = w+"px"; stage.style.height = h+"px";
+  side.style.width = w+"px"; side.style.height = h+"px";
+  var c = $("glCanvas");
+  var pw = Math.min(1200, Math.max(320, Math.round(w*2)));
+  if(state.hasPhoto && (c.width!==pw || c.height!==Math.round(pw/ar))){
+    c.width = pw; c.height = Math.round(pw/ar);
+  }
+  requestRender();
+}
+window.addEventListener("resize", fitStage);
+
+function syncView(){
+  var has = state.hasPhoto;
+  $("viewPreview").setAttribute("aria-pressed", String(state.view==="preview"));
+  $("viewCompare").setAttribute("aria-pressed", String(state.view==="compare"));
+  $("viewSide").setAttribute("aria-pressed", String(state.view==="side"));
+  var compare = has && state.view==="compare";
+  $("beforeImg").classList.toggle("hidden", !compare);
+  $("compareHandle").classList.toggle("hidden", !compare);
+  $("beforeTag").classList.toggle("hidden", !compare);
+  $("afterTag").classList.toggle("hidden", !(has && state.view!=="preview"));
+  $("sidePane").classList.toggle("hidden", !(has && state.view==="side"));
+  $("regionLayer").classList.toggle("hidden", !(has && state.view==="preview"));
+  updateCompare();
+  fitStage(); syncSteps();
+}
+function setView(v){ state.view = v; syncView(); }
+$("viewPreview").addEventListener("click", function(){ setView("preview"); });
+$("viewCompare").addEventListener("click", function(){ setView("compare"); });
+$("viewSide").addEventListener("click", function(){ setView("side"); });
+
+function updateCompare(){
+  var p = clamp(state.compare, 0, 100);
+  $("beforeImg").style.clipPath = "inset(0 "+(100-p)+"% 0 0)";
+  var h = $("compareHandle");
+  h.style.left = p+"%";
+  h.setAttribute("aria-valuenow", String(Math.round(p)));
+}
+function compareFromEvent(e){
+  var r = stageEl.getBoundingClientRect();
+  state.compare = clamp((e.clientX-r.left)/r.width*100, 0, 100);
+  updateCompare();
+}
+var draggingCompare = false, panning = null;
+stageEl.addEventListener("pointerdown", function(e){
+  if(!state.hasPhoto) return;
+  if(state.view==="compare"){ draggingCompare = true; stageEl.setPointerCapture(e.pointerId); compareFromEvent(e); }
+  else if(state.zoom>1 && e.target===stageEl || state.zoom>1 && e.target.id==="glCanvas"){
+    panning = {x:e.clientX, y:e.clientY, panX:state.panX, panY:state.panY};
+    stageEl.setPointerCapture(e.pointerId);
+  }
+});
+stageEl.addEventListener("pointermove", function(e){
+  if(draggingCompare) compareFromEvent(e);
+  else if(panning){
+    state.panX = panning.panX + (e.clientX-panning.x);
+    state.panY = panning.panY + (e.clientY-panning.y);
+    applyZoom();
+  }
+});
+["pointerup","pointercancel"].forEach(function(ev){
+  stageEl.addEventListener(ev, function(){ draggingCompare=false; panning=null; });
+});
+$("compareHandle").addEventListener("keydown", function(e){
+  if(e.key==="ArrowLeft"){ state.compare = clamp(state.compare-2,0,100); updateCompare(); e.preventDefault(); }
+  if(e.key==="ArrowRight"){ state.compare = clamp(state.compare+2,0,100); updateCompare(); e.preventDefault(); }
+});
+function applyZoom(){
+  if(state.zoom<=1){ state.panX=0; state.panY=0; }
+  $("stageInner").style.transform = "translate("+state.panX+"px,"+state.panY+"px) scale("+state.zoom+")";
+  $("zoomVal").textContent = Math.round(state.zoom*100)+"%";
+}
+$("zoomIn").addEventListener("click", function(){ state.zoom = clamp(state.zoom+.25,1,3); applyZoom(); });
+$("zoomOut").addEventListener("click", function(){ state.zoom = clamp(state.zoom-.25,1,3); applyZoom(); });
+$("fullscreenBtn").addEventListener("click", function(){
+  var el = $("stageWrap");
+  if(document.fullscreenElement){ document.exitFullscreen().catch(function(){}); return; }
+  if(el.requestFullscreen){
+    el.requestFullscreen().then(function(){ setTimeout(fitStage, 60); })
+      .catch(function(){ toast("Full-screen is not available in this view.", true); });
+  } else toast("Full-screen is not available in this browser.", true);
+});
+document.addEventListener("fullscreenchange", function(){ setTimeout(fitStage, 60); });
+$("landmarkToggle").addEventListener("click", function(){
+  state.showLandmarks = !state.showLandmarks;
+  $("landmarkToggle").setAttribute("aria-pressed", String(state.showLandmarks));
+  drawLandmarks();
+});
+function drawLandmarks(){
+  var c = $("landmarkCanvas");
+  var show = state.hasPhoto && state.showLandmarks && state.landmarks;
+  c.classList.toggle("hidden", !show);
+  if(!show) return;
+  c.width = 900; c.height = Math.round(900*state.imgH/state.imgW);
+  var ctx = c.getContext("2d");
+  ctx.clearRect(0,0,c.width,c.height);
+  ctx.fillStyle = "rgba(255,253,248,.9)";
+  ctx.strokeStyle = "rgba(169,111,76,.9)";
+  var keys = state.manual ? Object.keys(TEMPLATE).map(Number)
+    : state.landmarks.map(function(_,i){return i;}).filter(function(i){return i%2===0;});
+  keys.forEach(function(i){
+    var p = state.landmarks[i]; if(!p) return;
+    ctx.beginPath(); ctx.arc(p.x*c.width, p.y*c.height, 2.1, 0, 6.3); ctx.fill(); ctx.stroke();
+  });
+}
+
+/* ---------------- clickable facial regions ---------------- */
+var REGIONS = [
+  {cat:"forehead", label:"Forehead", at:function(){ return P(151); }},
+  {cat:"eyes", label:"Eyes", at:function(){ return mid(P(159),P(386)); }},
+  {cat:"nose", label:"Nose", at:function(){ return P(1); }},
+  {cat:"cheeks", label:"Cheeks", at:function(){ return P(116); }},
+  {cat:"skin", label:"Skin", at:function(){ return P(345); }},
+  {cat:"lips", label:"Lips", at:function(){ return P(13); }},
+  {cat:"jawline", label:"Jawline", at:function(){ return P(172); }},
+  {cat:"chin", label:"Chin", at:function(){ return P(152); }}
+];
+function positionRegions(){
+  var layer = $("regionLayer"); layer.innerHTML = "";
+  if(!state.hasPhoto || !state.landmarks) return;
+  REGIONS.forEach(function(r){
+    var p = r.at();
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "region-btn"; b.dataset.cat = r.cat; b.dataset.label = r.label;
+    b.setAttribute("aria-label", "Select "+r.label.toLowerCase()+" controls");
+    b.style.left = (p.x*100)+"%"; b.style.top = (p.y*100)+"%";
+    b.innerHTML = '<span class="pin"></span>';
+    b.addEventListener("click", function(){ selectCategory(r.cat); });
+    layer.appendChild(b);
+  });
+  if(state.manual){
+    var m = faceMetrics(), g = $("manualGuide");
+    g.style.left = ((m.cx-m.fw/2)*100)+"%"; g.style.top = ((m.cy-m.fh/2)*100)+"%";
+    g.style.width = (m.fw*100)+"%"; g.style.height = (m.fh*100)+"%";
+  }
+  syncRegions();
+}
+function syncRegions(){
+  document.querySelectorAll(".region-btn").forEach(function(b){
+    b.classList.toggle("selected", b.dataset.cat===state.category);
+  });
+}
+</script>
+<script>
+"use strict";
+/* ---------------- local warp engine (WebGL) ----------------
+   Each slider contributes gaussian displacement anchors placed on the
+   detected landmarks. The fragment shader inverse-maps every pixel through
+   the summed displacement field, so features genuinely move in the photo.
+   Skin uses a blurred copy of the same photo, masked to the face ellipse. */
+var MAX_DISP = 80, MAX_SHADE = 32;
+var VERT = "attribute vec2 aPos; varying vec2 vUv;" +
+  "void main(){ vUv = aPos*0.5+0.5; gl_Position = vec4(aPos,0.0,1.0); }";
+var FRAG = [
+ "precision highp float;",
+ "varying vec2 vUv;",
+ "uniform sampler2D uTex; uniform sampler2D uBlur;",
+ "uniform float uAspect; uniform float uCount; uniform float uShadeCount;",
+ "uniform vec4 uDisp["+MAX_DISP+"]; uniform float uRad["+MAX_DISP+"];",
+ "uniform vec4 uShade["+MAX_SHADE+"];",
+ "uniform vec4 uFace; uniform vec3 uSkin;",
+ "void main(){",
+ "  vec2 uv = vUv; vec2 disp = vec2(0.0); float shade = 0.0;",
+ "  for(int i=0;i<"+MAX_DISP+";i++){",
+ "    if(float(i) >= uCount) break;",
+ "    vec2 d = vec2((uv.x-uDisp[i].x)*uAspect, uv.y-uDisp[i].y);",
+ "    float r = max(uRad[i], 0.001);",
+ "    disp += uDisp[i].zw * exp(-dot(d,d)/(2.0*r*r));",
+ "  }",
+ "  for(int i=0;i<"+MAX_SHADE+";i++){",
+ "    if(float(i) >= uShadeCount) break;",
+ "    vec2 d = vec2((uv.x-uShade[i].x)*uAspect, uv.y-uShade[i].y);",
+ "    float r = max(uShade[i].z, 0.001);",
+ "    shade += uShade[i].w * exp(-dot(d,d)/(2.0*r*r));",
+ "  }",
+ "  vec2 src = clamp(uv - disp, vec2(0.001), vec2(0.999));",
+ "  vec4 col = texture2D(uTex, src);",
+ "  vec4 blur = texture2D(uBlur, src);",
+ "  vec2 e = vec2((uv.x-uFace.x)/max(uFace.z,0.001), (uv.y-uFace.y)/max(uFace.w,0.001));",
+ "  float mask = smoothstep(1.18, 0.55, length(e));",
+ "  float mixAmt = clamp(mask*(uSkin.x*0.5 + uSkin.y*0.65), 0.0, 0.88);",
+ "  col = mix(col, blur, mixAmt);",
+ "  float redCalm = mask*uSkin.y*0.18;",
+ "  col.r = mix(col.r, max(col.r, (col.g+col.b)*0.5), redCalm);",
+ "  col.rgb *= 1.0 + mask*uSkin.z*0.10;",
+ "  col.r *= 1.0 + mask*uSkin.z*0.05;",
+ "  col.b *= 1.0 - mask*uSkin.z*0.04;",
+ "  col.rgb += shade;",
+ "  gl_FragColor = vec4(clamp(col.rgb,0.0,1.0), 1.0);",
+ "}"
+].join("\n");
+
+function makeRenderer(canvas, preserve){
+  var gl = canvas.getContext("webgl", {preserveDrawingBuffer:!!preserve, antialias:false}) ||
+           canvas.getContext("experimental-webgl", {preserveDrawingBuffer:!!preserve});
+  if(!gl) return null;
+  function shader(type, src){
+    var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if(!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+    return s;
+  }
+  var prog = gl.createProgram();
+  gl.attachShader(prog, shader(gl.VERTEX_SHADER, VERT));
+  gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, FRAG));
+  gl.linkProgram(prog);
+  if(!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
+  gl.useProgram(prog);
+  var buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+  var loc = gl.getAttribLocation(prog, "aPos");
+  gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  function makeTex(unit){
+    var t = gl.createTexture();
+    gl.activeTexture(gl.TEXTURE0+unit);
+    gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    return t;
+  }
+  var texA = makeTex(0), texB = makeTex(1);
+  var U = {};
+  ["uTex","uBlur","uAspect","uCount","uShadeCount","uFace","uSkin"].forEach(function(n){ U[n]=gl.getUniformLocation(prog,n); });
+  U.uDisp = gl.getUniformLocation(prog, "uDisp[0]");
+  U.uRad = gl.getUniformLocation(prog, "uRad[0]");
+  U.uShade = gl.getUniformLocation(prog, "uShade[0]");
+  gl.uniform1i(U.uTex, 0); gl.uniform1i(U.uBlur, 1);
+  return {
+    upload: function(src, blur){
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texA);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, texB);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, blur);
+    },
+    render: function(field){
+      gl.viewport(0,0,canvas.width,canvas.height);
+      gl.uniform1f(U.uAspect, field.aspect);
+      gl.uniform1f(U.uCount, field.disp.length/4);
+      gl.uniform1f(U.uShadeCount, field.shade.length/4);
+      var d = new Float32Array(MAX_DISP*4); d.set(field.disp.subarray(0, MAX_DISP*4));
+      var r = new Float32Array(MAX_DISP); r.set(field.rad.subarray(0, MAX_DISP));
+      var s = new Float32Array(MAX_SHADE*4); s.set(field.shade.subarray(0, MAX_SHADE*4));
+      gl.uniform4fv(U.uDisp, d); gl.uniform1fv(U.uRad, r); gl.uniform4fv(U.uShade, s);
+      gl.uniform4fv(U.uFace, field.face);
+      gl.uniform3fv(U.uSkin, field.skin);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+  };
+}
+
+/* Build the displacement + shading field from current settings.
+   Anchor coordinates are image fractions (y down); converted to GL space here. */
+function buildField(){
+  var m = faceMetrics(), fw = m.fw, fh = m.fh;
+  var disp = [], rad = [], shade = [];
+  function add(p, dx, dy, r){
+    if(!p || (Math.abs(dx)<1e-5 && Math.abs(dy)<1e-5)) return;
+    disp.push(p.x, 1-p.y, dx*0.72, -dy*0.72); rad.push(r); // 0.72: overlapping anchors sum, keep combined presets believable
+  }
+  function glow(p, r, amt){ if(p && amt) shade.push(p.x, 1-p.y, r, amt); }
+  function off(p, dx, dy){ return {x:p.x+dx, y:p.y+dy}; }
+  var cx = m.cx;
+  /* --- nose --- */
+  var v;
+  v = val("nose","width");
+  add(P(98),  .10*fw*v, 0, .16*fh); add(P(327), -.10*fw*v, 0, .16*fh);
+  v = val("nose","nostril");
+  add(P(129), .07*fw*v, -.02*fh*v, .10*fh); add(P(358), -.07*fw*v, -.02*fh*v, .10*fh);
+  add(P(98),  .05*fw*v, -.015*fh*v, .11*fh); add(P(327), -.05*fw*v, -.015*fh*v, .11*fh);
+  v = val("nose","tip");
+  add(off(P(1),-.09*fw,0), .06*fw*v, -.01*fh*v, .11*fh);
+  add(off(P(1), .09*fw,0), -.06*fw*v, -.01*fh*v, .11*fh);
+  add(P(1), 0, -.035*fh*v, .12*fh);
+  glow(P(1), .07*fh, .05*v);
+  v = val("nose","bridge");
+  add(off(P(6),-.07*fw,0), .045*fw*v, 0, .14*fh);
+  add(off(P(6), .07*fw,0), -.045*fw*v, 0, .14*fh);
+  add(off(P(168),-.06*fw,0), .035*fw*v, 0, .11*fh);
+  add(off(P(168), .06*fw,0), -.035*fw*v, 0, .11*fh);
+  glow(P(6), .06*fh, .07*v); glow(P(168), .05*fh, .05*v);
+  v = val("nose","reshape");
+  add(P(98), .07*fw*v, -.02*fh*v, .18*fh); add(P(327), -.07*fw*v, -.02*fh*v, .18*fh);
+  add(P(1), 0, -.045*fh*v, .16*fh);
+  add(off(P(6),-.07*fw,0), .04*fw*v, 0, .15*fh); add(off(P(6),.07*fw,0), -.04*fw*v, 0, .15*fh);
+  /* --- eyes --- */
+  var eyeL = {outer:P(33), inner:P(133), top:P(159), bottom:P(145)};
+  var eyeR = {outer:P(362), inner:P(263), top:P(386), bottom:P(374)};
+  v = val("eyes","size");
+  [eyeL,eyeR].forEach(function(e){
+    var dir = e.outer.x < cx ? -1 : 1;
+    add(e.top, 0, -.05*fh*v, .09*fh); add(e.bottom, 0, .045*fh*v, .09*fh);
+    add(e.outer, dir*.05*fw*v, 0, .09*fh); add(e.inner, -dir*.035*fw*v, 0, .08*fh);
+  });
+  v = val("eyes","shape");
+  [eyeL,eyeR].forEach(function(e){
+    var dir = e.outer.x < cx ? -1 : 1;
+    add(e.outer, dir*.04*fw*v, -.05*fh*v, .10*fh);
+    add(e.top, dir*.02*fw*v, -.03*fh*v, .09*fh);
+  });
+  v = val("eyes","eyelid");
+  add(eyeL.top, 0, -.045*fh*v, .10*fh); add(eyeR.top, 0, -.045*fh*v, .10*fh);
+  add(P(70), 0, -.025*fh*v, .11*fh); add(P(300), 0, -.025*fh*v, .11*fh);
+  v = val("eyes","symmetry");
+  if(v>0){
+    var dy = eyeL.top.y - eyeR.top.y;               // positive: left eye lower
+    var lower = dy>0 ? eyeL : eyeR, lift = -Math.min(Math.abs(dy), .05*fh)*v;
+    add(lower.top,0,lift,.12*fh); add(lower.bottom,0,lift,.12*fh);
+    add(lower.outer,0,lift,.12*fh); add(lower.inner,0,lift,.12*fh);
+  }
+  /* --- lips --- */
+  v = val("lips","upper");
+  add(P(0), 0, -.05*fh*v, .10*fh);
+  add(off(P(0),-.10*fw,.01*fh), -.02*fw*v, -.035*fh*v, .09*fh);
+  add(off(P(0), .10*fw,.01*fh),  .02*fw*v, -.035*fh*v, .09*fh);
+  v = val("lips","lower");
+  add(P(17), 0, .055*fh*v, .10*fh);
+  add(off(P(17),-.10*fw,-.01*fh), -.02*fw*v, .04*fh*v, .09*fh);
+  add(off(P(17), .10*fw,-.01*fh),  .02*fw*v, .04*fh*v, .09*fh);
+  v = val("lips","volume");
+  add(P(0), 0, -.045*fh*v, .12*fh); add(P(17), 0, .05*fh*v, .12*fh);
+  add(P(61), -.035*fw*v, 0, .09*fh); add(P(291), .035*fw*v, 0, .09*fh);
+  glow(mid(P(13),P(14)), .09*fh, .035*v);
+  v = val("lips","shape");
+  add(P(61), -.02*fw*v, -.04*fh*v, .10*fh); add(P(291), .02*fw*v, -.04*fh*v, .10*fh);
+  add(off(P(0),-.05*fw,0), .025*fw*v, -.02*fh*v, .07*fh);
+  add(off(P(0), .05*fw,0), -.025*fw*v, -.02*fh*v, .07*fh);
+  /* --- jawline --- */
+  v = val("jawline","width");
+  add(P(172), .09*fw*v, -.01*fh*v, .17*fh); add(P(397), -.09*fw*v, -.01*fh*v, .17*fh);
+  add(P(136), .07*fw*v, 0, .15*fh); add(P(365), -.07*fw*v, 0, .15*fh);
+  add(P(58), .05*fw*v, -.01*fh*v, .14*fh); add(P(288), -.05*fw*v, -.01*fh*v, .14*fh);
+  v = val("jawline","definition");
+  add(P(172), .05*fw*v, -.015*fh*v, .16*fh); add(P(397), -.05*fw*v, -.015*fh*v, .16*fh);
+  add(P(58), .04*fw*v, -.02*fh*v, .14*fh); add(P(288), -.04*fw*v, -.02*fh*v, .14*fh);
+  glow(off(P(172), .06*fw, .03*fh), .13*fh, -.07*v);
+  glow(off(P(397), -.06*fw, .03*fh), .13*fh, -.07*v);
+  glow(off(P(58), .05*fw, .02*fh), .11*fh, -.06*v);
+  glow(off(P(288), -.05*fw, .02*fh), .11*fh, -.06*v);
+  v = val("jawline","symmetry");
+  if(v>0){
+    var jdy = P(172).y - P(397).y;
+    var pts = jdy>0 ? [P(172),P(58)] : [P(397),P(288)];
+    var jlift = -Math.min(Math.abs(jdy), .05*fh)*v;
+    pts.forEach(function(p){ add(p,0,jlift,.15*fh); });
+  }
+  /* --- chin --- */
+  v = val("chin","enhancement");
+  add(P(152), 0, .06*fh*v, .15*fh);
+  add(P(58), -.02*fw*v, .035*fh*v, .13*fh); add(P(288), .02*fw*v, .035*fh*v, .13*fh);
+  v = val("chin","reduction");
+  add(P(152), 0, -.065*fh*v, .15*fh);
+  add(P(58), .02*fw*v, -.03*fh*v, .13*fh); add(P(288), -.02*fw*v, -.03*fh*v, .13*fh);
+  v = val("chin","projection");
+  add(P(152), 0, .035*fh*v, .13*fh);
+  glow(off(P(152),0,-.04*fh), .09*fh, .07*v);
+  glow(off(P(17),0,.05*fh), .08*fh, -.05*v);
+  /* --- cheeks --- */
+  v = val("cheeks","cheekbone");
+  add(P(116), -.05*fw*v, -.04*fh*v, .15*fh); add(P(345), .05*fw*v, -.04*fh*v, .15*fh);
+  glow(P(116), .11*fh, .06*v); glow(P(345), .11*fh, .06*v);
+  v = val("cheeks","volume");
+  add(P(50), -.055*fw*v, .015*fh*v, .16*fh); add(P(280), .055*fw*v, .015*fh*v, .16*fh);
+  add(P(116), -.035*fw*v, 0, .15*fh); add(P(345), .035*fw*v, 0, .15*fh);
+  v = val("cheeks","contour");
+  add(P(136), .08*fw*v, -.01*fh*v, .16*fh); add(P(365), -.08*fw*v, -.01*fh*v, .16*fh);
+  add(off(P(50),0,.07*fh), .05*fw*v, 0, .14*fh); add(off(P(280),0,.07*fh), -.05*fw*v, 0, .14*fh);
+  glow(off(P(50),0,.08*fh), .12*fh, -.055*v); glow(off(P(280),0,.08*fh), .12*fh, -.055*v);
+  /* --- forehead --- */
+  v = val("forehead","contour");
+  add(off(P(151),-.30*fw,.02*fh), .05*fw*v, 0, .17*fh);
+  add(off(P(151), .30*fw,.02*fh), -.05*fw*v, 0, .17*fh);
+  add(P(151), 0, .02*fh*v, .16*fh);
+  glow(P(151), .15*fh, .04*v);
+  v = val("forehead","hairline");
+  add(P(10), 0, .07*fh*v, .18*fh);
+  add(off(P(10),-.25*fw,.03*fh), 0, .055*fh*v, .15*fh);
+  add(off(P(10), .25*fw,.03*fh), 0, .055*fh*v, .15*fh);
+  add(off(P(10),-.42*fw,.08*fh), .02*fw*v, .04*fh*v, .13*fh);
+  add(off(P(10), .42*fw,.08*fh), -.02*fw*v, .04*fh*v, .13*fh);
+
+  return {
+    disp: new Float32Array(disp), rad: new Float32Array(rad), shade: new Float32Array(shade),
+    aspect: state.imgW/state.imgH,
+    face: new Float32Array([m.cx, 1-m.cy, fw*.62, fh*.60]),
+    skin: new Float32Array([val("skin","texture"), val("skin","blemish"), val("skin","tone")])
+  };
+}
+
+var previewRenderer = null, glFailed = false, exportCanvas = null, exportRenderer = null;
+function uploadTextures(){
+  if(glFailed) return;
+  try{
+    if(!previewRenderer) previewRenderer = makeRenderer($("glCanvas"), false);
+    if(!previewRenderer) throw new Error("WebGL unavailable");
+    previewRenderer.upload(sourceCanvas, blurCanvas);
+  }catch(e){
+    glFailed = true;
+    toast("WebGL is unavailable in this browser, so warping cannot run. Try a recent Chrome, Edge, Firefox or Safari.", true);
+  }
+}
+var renderQueued = false;
+function requestRender(){
+  if(renderQueued) return; renderQueued = true;
+  requestAnimationFrame(function(){
+    renderQueued = false;
+    if(!state.hasPhoto || !state.landmarks) return;
+    if(previewRenderer) previewRenderer.render(buildField());
+    else if(glFailed){
+      var c = $("glCanvas"), ctx = c.getContext("2d");
+      if(ctx) ctx.drawImage(sourceCanvas, 0, 0, c.width, c.height);
+    }
+  });
+}
+
+/* ---------------- generate & download ---------------- */
+$("generateBtn").addEventListener("click", function(){
+  var mods = activeMods().filter(function(m){ return m.on; });
+  if(!mods.length){ toast("Move at least one slider first — then generate the preview."); return; }
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var steps = ["Applying landmark warp…","Blending skin and shading…","Rendering comparison…"];
+  var i = 0;
+  setProcessing(true, steps[0], 18, "Local preview — computed on this device.");
+  $("generateBtn").disabled = true;
+  var tick = function(){
+    i++;
+    if(i < steps.length){
+      setProcessing(true, steps[i], 18 + i*32);
+      setTimeout(tick, reduced ? 60 : 340);
+    } else {
+      setProcessing(true, "Done", 100);
+      setTimeout(function(){
+        setProcessing(false);
+        state.generated = true; state.dirtySinceGenerate = false;
+        $("generateBtn").disabled = false;
+        setView("compare");
+        toast("Local preview ready. Drag the handle to compare before and after.");
+      }, reduced ? 60 : 220);
+    }
+  };
+  setTimeout(tick, reduced ? 60 : 340);
+});
+$("downloadBtn").addEventListener("click", function(){
+  if(!state.hasPhoto || !state.landmarks) return;
+  try{
+    if(!exportCanvas) exportCanvas = document.createElement("canvas");
+    var out = exportCanvas;
+    out.width = state.imgW; out.height = state.imgH;
+    if(!exportRenderer) exportRenderer = makeRenderer(out, true);
+    if(!exportRenderer) throw new Error("WebGL unavailable");
+    exportRenderer.upload(sourceCanvas, blurCanvas);
+    exportRenderer.render(buildField());
+    out.toBlob(function(blob){
+      if(!blob){ toast("Export failed in this browser. Please try again.", true); return; }
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url; a.download = "facelab-local-preview.png";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+      state.downloaded = true; syncSteps();
+      toast(activeMods().length
+        ? "Result downloaded as PNG. Remember: a visual approximation, not a medical prediction."
+        : "Downloaded — note no modifications were applied yet.");
+    }, "image/png");
+  }catch(e){
+    toast("Export needs WebGL, which is unavailable in this browser.", true);
+  }
+});
+
+/* ---------------- init ---------------- */
+buildCategories();
+buildSliders();
+syncSummary();
+syncUndo();
+fitStage();
+syncView();
+syncSteps();
+</script>
+</body>
+</html>
